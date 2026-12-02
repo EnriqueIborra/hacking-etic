@@ -84,6 +84,20 @@
       <li>Capçaleres (Headers): Informació sobre el tipus de contingut que s'envia (HTML, imatges, etc.).</li>
       <li>Cos (Body): Les dades sol·licitades, com el codi HTML de la pàgina web que visualitzaràs.</li>
       </ul>
+      <p>El Body (cos) d'una resposta HTTP pot contindre pràcticament qualsevol tipus de dades, no sols codi HTML. El contingut depén del recurs que haja sol·licitat el navegador o l'aplicació. 
+        (HTML	,CSS	, JavaScript	, JSON	, XML	, Imatges	PNG, JPEG, SVG, WebP,  Àudio i vídeo	MP3, MP4, WebM,  Documents	PDF, fitxers ZIP, etc., Text pla  )        </p>
+
+      <pre>Exemple
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 42
+
+{
+    "nom": "Joan",
+    "edat": 25
+}      </pre>
+    <p>No totes les respostes HTTP tenen cos. Per exemple, una resposta 204 No Content no conté cap cos, i les respostes a peticions HEAD tampoc en porten.</p>
+    <br>
 
       <p>Hi ha diferents versions d’HTTP perquè les necessitats de la web han evolucionat.
       A mesura que les pàgines web s’han fet més complexes i hi ha hagut més usuaris i dispositius, ha calgut millorar el rendiment, l’eficiència i la fiabilitat del protocol.
