@@ -94,6 +94,7 @@
   <li>HTTP/1.1 1997 → estable, clàssic (encara molt usada)</li>
   <li>HTTP/2 2015 → més ràpid i eficient</li>
   <li>HTTP/3 2022 → el futur (i present) de la web. Usa QUIC sobre UDP, en lloc de TCP</li>
+  ==> QUIC permet reduir la latència, millorar la multiplexació i evitar que la pèrdua de paquets d'un flux bloquege els altres
 </ul>
 
       <h3>HTTP vs. HTTPS</h3>
@@ -139,6 +140,15 @@
       <li>Path</li>
       <li>Atributs de seguretat</li>
     </ul>
+    
+    <ul> <strong>Atributs de seguretat</strong>
+      <li> <code>Secure</code>	Només envia la cookie mitjançant connexions HTTPS.</li>
+      <li><code>HttpOnly</code>	Impedeix que JavaScript accedisca directament a la cookie (per exemple, mitjançant document.cookie).</li>
+      <li> <code>SameSite</code>	Controla quan s'envia la cookie en peticions entre llocs diferents.</li>
+    </ul>
+
+    <pre>Exemple 
+Set-Cookie: sessio=abc123; Max-Age=3600; Domain=exemple.com; Path=/; Secure; HttpOnly; SameSite=Lax      </pre>
 
     </section>         
     <section id="https">
@@ -179,25 +189,61 @@
     <li><strong>Repte de revocació</strong>: Mecanismes per a revocar certificats que han sigut compromesos abans de la seva data de caducitat, com les llistes de revocació de certificats (CRL) o el protocol OCSP.</li>
   </ol>
 
+  <h2>Criptografia postquàntica (PQC)</h2>
+  <p>La criptografia postquàntica (Post-Quantum Cryptography, PQC) és el conjunt d'algoritmes criptogràfics dissenyats per resistir els atacs tant dels ordinadors convencionals com dels futurs ordinadors quàntics.</p>
+  <p>Els ordinadors quàntics suficientment potents podrien trencar alguns dels sistemes criptogràfics actuals, especialment els basats en RSA i criptografia de corba el·líptica (ECC). Això podria comprometre l'intercanvi de claus i les signatures digitals utilitzades en HTTPS.</p>
+  <p>Per aquest motiu, s'estan incorporant nous algoritmes resistents als atacs quàntics:</p>
+  <ul>
+    <li>ML-KEM: permet establir claus criptogràfiques de manera segura. Pot utilitzar-se en TLS per protegir l'intercanvi de claus.</li>
+    <li>ML-DSA: permet generar i verificar signatures digitals, amb aplicacions en certificats i autenticació.</li>
+  </ul>
+  <p><strong>La criptografia postquàntica no substitueix TLS ni la PKI, sinó que actualitza els algoritmes criptogràfics per preparar-los davant l'arribada dels ordinadors quàntics.</strong></p>
+  <p>L'objectiu és garantir que les comunicacions HTTPS continuen sent segures també en l'era dels ordinadors quàntics.</p>
+  <p>Comprova si el teu navegador está preparat <a href="https://pq.cloudflareresearch.com/">(punxa ací)</a></p>
+
     <h2>Capçaleres de seguretat</h2>
     <p>Les capçaleres de seguretat HTTP són un conjunt de peticio i resposta que envia el servidor web al navegador per a millorar la seguretat de les aplicacions web i reduir vulnerabilitats comunes.
       Són headers HTTP que indiquen al navegador com ha de comportar-se davant possibles atacs.      </p>
     <p>Les ferramentes d'anàlisi automatic de vulnerabilitats comprovenla presència o ausència d'estes capçaleres de seguretat, alertant si cal</p>
+<pre>
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+</pre>
+
+<ul>
+  <li> Strict-Transport-Security (HSTS): Obliga el navegador a connectar-se sempre per HTTPS durant un any (31536000 segons).</li>
+  <li> Content-Security-Policy (CSP): Indica des d'on es poden carregar scripts, imatges o estils ('self' = només des del mateix servidor). Mitiga atacs XSS.</li>
+  <li> X-Frame-Options: Prohibeix que la web es puga incrustar dins d'un &lt;iframe> extern (DENY). Evita atacs de Clickjacking.</li>
+  <li> X-Content-Type-Options: Impedeix que el navegador endevine el tipus de fitxer (nosniff) i l'obliga a respectar el Content-Type declarat.</li>
+  <li> Referrer-Policy: Controla quanta informació de la URL d'origen s'envia en fer clic a un enllaç extern (no-referrer = no envia res).</li>
+</ul>
 
     <h3>Us segur de http cookies</h3>
     <p>La primera línia de seguretat son els atributs atributs Path i Domain, que permeten restringir on s'enviaran les cookies. A més a més 
       estan els atributs SameSite, Secure i HttpOnly
     </p>
+    <h4>Path</h4>
+    <p> Restringeix les rutes del servidor per a les quals s'enviarà la cookie.</p>
+    <h4>Domain</h4>
+    <p>Determina a quins dominis i subdominis s'enviarà la cookie.</p> 
     <h4>SameSite</h4>
     <p>Pot ser None, Lax i Strict. En tornar a visitar una mateixa pàgina, Establix si la cookie es torna a enviar o no, depenent d'on (origen) es busque la pàgina.</p>
     <h4>Secure</h4>
     <p>Indica al client que la cookie sols s'enviarà a través de una comunicació segura (com https)</p>
     <h4>HttpOnly</h4>
     <p>Evita que el client puga accedir a la cookie des de javascript.</p>
+    <pre>Exemple de galeta
+Set-Cookie: session_id=abc123; Path=/; HttpOnly; Secure; SameSite=Lax
+    </pre>
 
       <h3>http Access Control (CORS)</h3>
     <p>El CORS (Cross-Origin Resource Sharing) és un mecanisme de seguretat implementat als navegadors web que permet que un lloc web (el client) 
-      sol·licite recursos a un servidor que es troba en un domini diferent. 
+      sol·licite recursos a un servidor que es troba en un domini diferent (Cross Origin). 
       Sense CORS, els navegadors bloquejarien per defecte aquestes peticions per a evitar atacs de seguretat, com el "Cross-Site Request Forgery" (CSRF).</p>
       <p>CORS comprova dos tipus de sol·licituds: Simples i Verificades (preflighted)</p>
 
