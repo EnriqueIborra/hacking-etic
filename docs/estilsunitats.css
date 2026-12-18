@@ -176,6 +176,10 @@
   .hgi-sun-01 {
       transform: translateX(-24px);
   }
+    body.dark-mode .hgi-moon-02 {
+    transform: translateX(5px);
+  }
+
 
   /*menu hamburguesa*/
   .hamburger {
@@ -286,6 +290,10 @@
   th {
     background-color: #e0e0ff;
   }
+  body.dark-mode th {
+  background-color: #343451;
+  color: #7cacca;
+}
 
   .imatge-dreta {
     float: right;
@@ -314,18 +322,13 @@
   /* Estils per als elements de codi */
 pre {
   background: #f7f9fc;
+  background-color: #f4f4f4;
+  border: 1px solid #ccc;
   border-radius: 8px;
   overflow-x: auto;
   font-family: 'Courier New', monospace;
-}
-
-pre {
-  background-color: #f4f4f4;
   padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
   width: 100%;
-  overflow-x: auto;
 }
 
 body.dark-mode pre {
@@ -333,10 +336,6 @@ body.dark-mode pre {
   color: #7cacca;
 }
 
-body.dark-mode th {
-  background-color: #343451;
-  color: #7cacca;
-}
 
 body.dark-mode a {
     color: #7cacca;
